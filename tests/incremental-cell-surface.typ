@@ -1,4 +1,5 @@
 #import "@local/mosaic:0.0.3" as mosaic
+#import "support/anchor.typ": anchors
 
 // `steps.on` around a cell hides the whole cell, not just its body: the paint
 // a label rule puts on the cell block is hidden with it, as it is for a cell
@@ -28,22 +29,23 @@
 
 #context {
   assert(counter(page).final().first() == 2)
-  for anchor in (
-    "strip-bottom", "head-top-right", "logo-top-left", "body-top",
-    "body-right", "side-bottom-right",
+  for (cell, point) in (
+    ("strip", "bottom"), ("head", "top-right"), ("logo", "top-left"),
+    ("body", "top"), ("body", "right"), ("side", "bottom-right"),
   ) {
-    let positions = query(label("mosaic-cell-" + anchor)).map(
+    let positions = anchors(cell, point).map(
       item => item.location().position(),
     )
-    assert(positions.len() == 2, message: anchor + ": " + repr(positions))
+    let name = cell + " " + point
+    assert(positions.len() == 2, message: name + ": " + repr(positions))
     assert(
       positions.first().x == positions.last().x
         and positions.first().y == positions.last().y,
-      message: anchor + ": " + repr(positions),
+      message: name + ": " + repr(positions),
     )
   }
   // The hidden strip is not collapsed: the row below it starts lower.
-  let strip = query(<mosaic-cell-strip-top>).first().location().position()
-  let head = query(<mosaic-cell-head-top>).first().location().position()
+  let strip = anchors("strip", "top").first().location().position()
+  let head = anchors("head", "top").first().location().position()
   assert(head.y > strip.y + 5pt, message: repr((strip, head)))
 }

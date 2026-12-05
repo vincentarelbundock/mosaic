@@ -1,5 +1,6 @@
 #import "@local/mosaic:0.0.3" as mosaic
 #import "../mosaic/src/grid/content.typ": resolve-content
+#import "support/anchor.typ": anchors
 
 // Positional bodies fill the layout's cells in depth-first order, starting
 // with the first: the header, the footer, and cells with a deck default all
@@ -98,7 +99,7 @@ Body #probe("body")
   assert(probes.len() == 19, message: repr(probes.len()))
   for probe in probes {
     let at = probe.location().position()
-    let edge(name) = query(label("mosaic-cell-" + probe.value + "-" + name))
+    let edge(name) = anchors(probe.value, name)
       .map(it => it.location().position())
       .find(position => position.page == at.page)
     let (top, bottom) = (edge("top-left"), edge("bottom-right"))

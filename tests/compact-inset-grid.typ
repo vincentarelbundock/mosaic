@@ -5,6 +5,7 @@
 // slide in the same deck.
 #import "@local/mosaic:0.0.3" as mosaic
 #import mosaic.themes.metropolis as m
+#import "support/anchor.typ": anchors
 
 #show: m.setup.with(spacing: (compact-inset: 20pt))
 
@@ -21,7 +22,7 @@
 )[== Image]
 
 #context {
-  let bottoms = query(label("mosaic-cell-header-bottom-left")).map(it => {
+  let bottoms = anchors("header", "bottom-left").map(it => {
     it.location().position().y
   })
   assert(bottoms.len() == 3, message: repr(bottoms))

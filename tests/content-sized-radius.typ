@@ -1,5 +1,6 @@
 #import "@local/mosaic:0.0.3" as mosaic
 #import "../mosaic/src/grid/constructors.typ": make-cell
+#import "support/anchor.typ": anchors
 #show: mosaic.setup
 
 #let compact = make-cell(
@@ -19,9 +20,9 @@
 ))[Body]
 
 #context {
-  let top = query(label("mosaic-cell-compact-radius-top")).first().location().position()
-  let bottom = query(label("mosaic-cell-compact-radius-bottom")).first().location().position()
-  let body-top = query(label("mosaic-cell-body-top")).first().location().position()
+  let top = anchors("compact-radius", "top").first().location().position()
+  let bottom = anchors("compact-radius", "bottom").first().location().position()
+  let body-top = anchors("body", "top").first().location().position()
   assert(top.page == bottom.page)
   assert(
     bottom.y - top.y < 30pt,

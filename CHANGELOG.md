@@ -8,6 +8,7 @@ This version tightens the public API and breaks several older spellings to get t
 
 ### Breaking
 
+- The undocumented anchor points a named cell emits for introspection (its edges, corners, and center) no longer borrow the cell's label prefix. `<mosaic-cell-body-top>` was both the top point of `body` and the label of a cell named `body-top`, so a rule or query on one hit the other. Every point now carries the one label `<mosaic-anchor>`, with its cell and point in its value: `query(<mosaic-anchor>).filter(it => it.value.cell == "body" and it.value.anchor == "top")`.
 - The title layout's picture variants are `image-left`, `image-right`, `image-top`, `image-bottom`, and `image-background`, the same names the section layout uses. `variant: "image", position: "right"` becomes `variant: "image-right"`, and a bare `variant: "image"`, which meant left, becomes `variant: "image-left"`. One word, `variant`, now selects a layout's arrangement everywhere; `position:` existed only for this one variant and is removed.
 - A layout image given as a bare string is rejected: write `image: path("cover.webp")`. The string could only resolve inside the installed package.
 - `setup(headings:)` is an array indexed by heading level. `headings: ("1": "section", "2": "slide")` becomes `headings: ("section", "slide")`, with `none` for a level that opens no slide, because levels are positions and a dictionary keyed by strings of digits only imitated one.

@@ -324,8 +324,11 @@
       #if background != none {
         place(top + left, block(width: 100%, height: 100%, background))
       }
-      // Anchor points for introspection, one per edge and corner. Named
-      // cells only, like the label.
+      // Anchor points for introspection, one per edge and corner, named
+      // cells only. All share the one label <mosaic-anchor> and say which
+      // cell and point they mark in their value: a label spelled from the id
+      // could collide with another cell's (`a-top` + `left` and `a` +
+      // `top-left` spell the same name), since an id is any string.
       #if id != none {
         for (name, alignment) in (
           center: center + horizon,
@@ -339,7 +342,9 @@
           "bottom-right": bottom + right,
         ) {
           place(alignment)[
-            #metadata(none)#label("mosaic-cell-" + id + "-" + name)
+            // Hidden, so a deck's own `show metadata` rule cannot paint the
+            // record over the slide; it stays locatable.
+            #hide[#metadata((mosaic: tag, kind: "cell-anchor", cell: id, anchor: name))<mosaic-anchor>]
           ]
         }
       }

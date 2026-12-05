@@ -9,6 +9,7 @@
 // `auto` row take the compact inset like a plain `auto`-row header does.
 #import "@local/mosaic:0.0.3" as mosaic
 #import mosaic.themes.metropolis as m
+#import "support/anchor.typ": anchors
 
 #show: m.setup.with(spacing: (compact-inset: 10pt))
 
@@ -54,7 +55,7 @@
 #m.slide(layout: revealed("hidden"))[Hidden][Body]
 
 #let corner(id, name) = {
-  let found = query(label("mosaic-cell-" + id + "-" + name))
+  let found = anchors(id, name)
   found.map(it => it.location().position())
 }
 #let one(id, name, page) = {

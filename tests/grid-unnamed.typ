@@ -1,5 +1,6 @@
 #import "@local/mosaic:0.0.3" as m
 #import "support/grid.typ" as grid-test
+#import "support/anchor.typ": anchors
 
 // Unnamed cells: a count in `columns`/`rows` and an id-less `cell()`. They are
 // filled only by position, carry no label, take no deck default, and cannot
@@ -73,9 +74,17 @@
 //    description of its place among the cells that take a body.
 #m.slide(layout: m.grids.columns("left", 1))[OVERLEFT][#v(40cm)]
 
+// 9. An id spelled as another id plus a point name keeps its label to
+//    itself: anchor points carry their own label and say whose they are.
+#m.slide(layout: m.grids.rows("body", "body-top"))[ANCHORA][ANCHORB]
+
 #context {
+  assert(query(<mosaic-cell-body-top>).len() == 1)
+  assert(query(<mosaic-cell-body-top>).first().func() == block)
+  assert(anchors("body", "top").len() == 1)
+  assert(anchors("body-top", "top").len() == 1)
   assert(query(<mosaic-cell-note>).len() == 1)
-  assert(query(<mosaic-cell-note-top>).len() == 1)
+  assert(anchors("note", "top").len() == 1)
   assert(query(<mosaic-cell-unnamed-1>).len() == 1)
   let records = query(<mosaic-overflow-warning>).map(it => it.value)
   assert(records.len() == 1, message: repr(records))
