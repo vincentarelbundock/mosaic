@@ -195,5 +195,5 @@ split-count-zero|columns count must be a positive integer, got 0
 split-count-float|columns/rows children must be string cell IDs, Mosaic grid nodes, or positive integer counts
 track-count|track sizes one child, so it cannot take a count; write track(size, cell()) for one unnamed cell
 slide-cells-unnamed|slide cells contains unknown cell id "2" (cells created by a count or cell() have no id; name the cell to address it)
-too-many-unnamed|slide received 4 positional bodies, but this layout has 3 cells to fill: "header", cell 2 of 3, unnamed, cell 3 of 3, unnamed
-overflow-error-unnamed|content overflows cell 2 of 2, unnamed on slide 1 frame 1
+too-many-unnamed|slide received 4 positional bodies, but this layout has 3 cells to fill: "header", unnamed cell 2 of 3, unnamed cell 3 of 3
+overflow-error-unnamed|content overflows unnamed cell 2 of 2 on slide 1 frame 1

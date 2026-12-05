@@ -80,8 +80,8 @@
   let records = query(<mosaic-overflow-warning>).map(it => it.value)
   assert(records.len() == 1, message: repr(records))
   assert(records.first().cell == none)
-  assert(records.first().description == "cell 2 of 2, unnamed")
+  assert(records.first().description == "unnamed cell 2 of 2")
   assert(
-    records.first().message == "mosaic: content overflows cell 2 of 2, unnamed",
+    records.first().message == "mosaic: content overflows unnamed cell 2 of 2",
   )
 }

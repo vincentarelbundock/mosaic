@@ -366,7 +366,7 @@ Unnamed cells cannot clash, so a subtree made only of them can be placed twice i
 #m.slide(layout: m.grids.rows(gutter: 1em, pair, pair))[a][b][c][d]
 ```
 
-An unnamed cell is reached by position and nothing else. It has no `<mosaic-cell-*>` label, `cells:` cannot address it, and a deck default never lands in it. Anything a rule or a `cells:` entry needs to reach gets a name, which is one edit where the cell is defined. Diagnostics describe an unnamed cell by its place among the cells that take a body, as in `content overflows cell 2 of 3, unnamed`.
+An unnamed cell is reached by position and nothing else. It has no `<mosaic-cell-*>` label, `cells:` cannot address it, and a deck default never lands in it. Anything a rule or a `cells:` entry needs to reach gets a name, which is one edit where the cell is defined. Diagnostics describe an unnamed cell by its place among the cells that take a body, as in `content overflows unnamed cell 2 of 3`.
 
 When the cells do need names but inventing them one by one is tedious, generate them from a stem. Each name keeps one meaning across the deck and survives edits to the grid around it:
 

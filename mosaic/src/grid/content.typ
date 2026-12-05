@@ -42,7 +42,7 @@
     while key in state.taken { key = "_" + key }
     let description = if node.content == none {
       state.body += 1
-      "cell " + str(state.body) + " of " + str(state.total) + ", unnamed"
+      "unnamed cell " + str(state.body) + " of " + str(state.total)
     } else {
       "unnamed fixed-content cell"
     }
@@ -68,8 +68,8 @@
 // supplies against the grid's ids alone, so no spelling an author writes can
 // reach an unnamed cell. The key depends only on the grid's structure, so the
 // grid of every frame of a slide gets the same keys. The description names
-// the cell's place among the cells that take a body ("cell 3 of 5,
-// unnamed"), which is what an author counts when filling it by position.
+// the cell's place among the cells that take a body ("unnamed cell 3 of
+// 5"), which is what an author counts when filling it by position.
 // Stamped cells carry two fields the canonical cell record does not have, so
 // a stamped grid is never validated again.
 #let resolve-cell-keys(node) = {
