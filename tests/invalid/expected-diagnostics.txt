@@ -1,4 +1,4 @@
-anonymous-cell|cell id must be a non-empty string
+cell-id-empty|cell id must be a non-empty string
 appendix-in-context|appendix marks the end of the talk and belongs between slides
 appendix-in-slide|appendix marks the end of the talk and belongs between slides
 appendix-twice|appendix can be marked only once in a deck
@@ -13,7 +13,7 @@ author-orcid|author orcid must be a valid ORCID iD
 author-raw|author 1 must be a name or created with author()
 author-sparse|author 1 must be a name or created with author()
 bad-range|step range starts after it ends: "3-2"
-bad-split-child|columns/rows children must be string cell IDs or Mosaic grid nodes
+bad-split-child|columns/rows children must be string cell IDs, Mosaic grid nodes, or positive integer counts
 bad-split-gutter|columns gutter must be a native Typst track size
 bad-split-track-size|track size must be auto, a fixed or relative length, or a fractional length
 bad-state|before must be one of "visible", "hidden", "dimmed", "removed", received "ghosted"
@@ -191,3 +191,9 @@ layouts-title-image-path|image path must be a native path; write path("cover.web
 layouts-title-image-size|image does not accept "width"
 slide-bodies-columns-many|slide received 4 positional bodies, but this layout has 3 cells to fill: "header", "body-1", "body-2"
 slide-bodies-named-footer|slide received 3 positional bodies, but this layout has 2 cells not named in cells: to fill: "header", "body"
+split-count-zero|columns count must be a positive integer, got 0
+split-count-float|columns/rows children must be string cell IDs, Mosaic grid nodes, or positive integer counts
+track-count|track sizes one child, so it cannot take a count; write track(size, cell()) for one unnamed cell
+slide-cells-unnamed|slide cells contains unknown cell id "2" (cells created by a count or cell() have no id; name the cell to address it)
+too-many-unnamed|slide received 4 positional bodies, but this layout has 3 cells to fill: "header", cell 2 of 3, unnamed, cell 3 of 3, unnamed
+overflow-error-unnamed|content overflows cell 2 of 2, unnamed on slide 1 frame 1

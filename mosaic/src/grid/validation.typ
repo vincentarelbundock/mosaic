@@ -5,7 +5,9 @@
 #import "traversal.typ": resolve-cell-ids
 
 #let validate-unique-cell-ids(node, path: "root") = {
-  let ids = resolve-cell-ids(node)
+  // Unnamed cells have no id to clash, which is what lets a subtree of them
+  // be placed twice.
+  let ids = resolve-cell-ids(node).filter(id => id != none)
   if ids.dedup().len() != ids.len() {
     let duplicate = ids.find(id => ids.filter(other => other == id).len() > 1)
     fail("duplicate cell id " + repr(duplicate) + " in grid at " + path)
@@ -50,8 +52,7 @@
           node.content == none
             or type(node.content) == content
         )
-        and type(node.id) == str
-        and node.id != ""
+        and (node.id == none or (type(node.id) == str and node.id != ""))
         and is-cell-style(node.style)
     )
     let split-fields = (

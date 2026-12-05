@@ -22,6 +22,11 @@
   } else {
     id
   }
+  // No id at all is an unnamed cell, filled only by position. An explicit
+  // `none` passed positionally is the same cell spelled out.
+  if resolved == none {
+    return none
+  }
   if type(resolved) != str or resolved == "" {
     fail("cell id must be a non-empty string")
   }
@@ -58,10 +63,10 @@
 
 /// Creates a structural leaf cell in a Mosaic grid tree.
 ///
-/// A cell is where slide content lands. Its id must be a non-empty string,
-/// unique within the tree, and may not be one of the reserved plane ids
-/// `background` or `foreground`. Pass it positionally or through `id:`, but
-/// not both.
+/// A cell is where slide content lands. Its id is optional: when given, it
+/// must be a non-empty string, unique within the tree, and not one of the
+/// reserved plane ids `background` or `foreground`. Pass it positionally or
+/// through `id:`, but not both. Without one the cell is unnamed (see below).
 ///
 /// ```typ
 /// #mosaic.grids.rows(
@@ -70,9 +75,27 @@
 /// )
 /// ```
 ///
+/// *Unnamed cells*
+///
+/// A cell without an id is unnamed: positional slide bodies fill it, and
+/// nothing else can reach it. It has no label, `cells:` cannot address it, and
+/// a deck default in `setup(cells:)` never lands in it. Give a cell a name as
+/// soon as anything needs to refer to it. Write `cell()` for an unnamed cell
+/// that keeps the cell options, such as a picture with no inset, or sized
+/// through `track(2fr, cell())`; a bare count in `columns` or `rows` makes
+/// several at once.
+///
+/// ```typ
+/// #mosaic.grids.columns(mosaic.grids.cell(inset: 0pt), 1)
+/// ```
+///
+/// Unnamed cells cannot clash, so a subtree made only of unnamed cells can be
+/// placed in a grid more than once. A subtree that names any cell still
+/// fails with `duplicate cell id` the second time.
+///
 /// *Styling*
 ///
-/// Cells are structural only. Every rendered cell is labeled
+/// Cells are structural only. Every rendered named cell is labeled
 /// `<mosaic-cell-ID>`, so appearance comes from native Typst rules: `set text`
 /// and friends for properties of the content, `set block` for the cell's own
 /// block.
@@ -85,14 +108,15 @@
 /// -> dictionary
 #let cell(
   /// The cell id, as the sole positional argument. Give it here or through
-  /// `id:`.
+  /// `id:`, or omit it for an unnamed cell.
   /// -> arguments
   ..identifier,
   /// Fixed content rendered in place of a slide body, so the surrounding slide
   /// supplies no block for this cell.
   /// -> content | none
   content: none,
-  /// The cell id, when it is not passed positionally.
+  /// The cell id, when it is not passed positionally. `none`, with no
+  /// positional id either, makes an unnamed cell.
   /// -> str | none
   id: none,
   /// Native Typst inset applied inside the cell's labeled block. `auto` uses
@@ -149,7 +173,9 @@
   size,
   /// The child to size: a string cell id, or a canonical Mosaic grid node built
   /// with `cell`, `columns`, or `rows`. A node wrapped in `steps.on` is also
-  /// accepted, so an incrementally revealed child can carry its own size.
+  /// accepted, so an incrementally revealed child can carry its own size. A
+  /// track sizes one child, so it does not take a count: size an unnamed cell
+  /// with `track(2fr, cell())`.
   /// -> str | dictionary
   child,
 ) = {
@@ -171,19 +197,36 @@
 // misspelling, and `validate-keys` names it.
 #let split-options = ("gutter", "stroke")
 
-#let validate-split-child(value) = {
+// One child of a split as the `(size, child)` pairs it contributes: one pair
+// for a cell id or a node, and one unnamed `1fr` cell per unit of a count.
+#let validate-split-child(value, name) = {
+  if type(value) == int {
+    if value < 1 {
+      fail(name + " count must be a positive integer, got " + repr(value))
+    }
+    return range(value).map(_ => (1fr, cell()))
+  }
   let size = 1fr
   let child = value
   if is-track(value) {
     size = value.size
     child = value.child
+    if type(child) == int {
+      fail(
+        "track sizes one child, so it cannot take a count; write "
+          + "track(size, cell()) for one unnamed cell",
+      )
+    }
   }
   if type(child) == str {
     child = cell(id: child)
   } else if not is-node(child) {
-    fail("columns/rows children must be string cell IDs or Mosaic grid nodes")
+    fail(
+      "columns/rows children must be string cell IDs, Mosaic grid nodes, "
+        + "or positive integer counts",
+    )
   }
-  (size, child)
+  ((size, child),)
 }
 
 // Canonical branch constructor. Public callers use mosaic.grids.columns()
@@ -202,7 +245,7 @@
   if not is-stroke(stroke) {
     fail(name + " stroke must be none or a native Typst stroke")
   }
-  let parts = children.map(validate-split-child)
+  let parts = children.map(child => validate-split-child(child, name)).join()
   let result = (
     mosaic: tag,
     kind: "split",
@@ -217,12 +260,16 @@
 
 /// Splits the available width, arranging its children as columns.
 ///
-/// Children may be given in three forms, freely mixed:
+/// Children may be given in four forms, freely mixed:
 ///
 /// - A string, which is shorthand for `cell(id)`.
+/// - A positive integer, a count of unnamed cells: `columns(3)` is three
+///   cells that only positional slide bodies fill, and `columns(2, "note")`
+///   is two of them, then `note`. See `cell` for what an unnamed cell can and
+///   cannot do.
 /// - A node built with `cell`, `columns`, or `rows`, so splits nest to any
 ///   depth.
-/// - Any of those wrapped in `track` to give it an explicit track size.
+/// - A string or a node wrapped in `track` to give it an explicit track size.
 ///
 /// A node may also be wrapped in `steps.on` so its visibility changes across
 /// incremental reveal steps.
@@ -248,8 +295,8 @@
   /// A gutter of `0pt` leaves the stroke sitting directly between the columns.
   /// -> none | length | color | gradient | tiling | stroke | dictionary
   stroke: none,
-  /// The columns: string cell ids, Mosaic grid nodes, or values wrapped with
-  /// `track`. At least one is required.
+  /// The columns: string cell ids, counts of unnamed cells, Mosaic grid
+  /// nodes, or values wrapped with `track`. At least one cell is required.
   /// -> arguments
   ..children,
 ) = {
@@ -259,9 +306,10 @@
 
 /// Splits the available height, arranging its children as rows.
 ///
-/// Children take the same forms as in `columns`: a string cell id, a Mosaic
-/// grid node, either wrapped in `track`, or a node wrapped in `steps.on` for
-/// incremental reveal. Each unwrapped child receives a `1fr` row.
+/// Children take the same forms as in `columns`: a string cell id, a count of
+/// unnamed cells, a Mosaic grid node, a string or node wrapped in `track`, or
+/// a node wrapped in `steps.on` for incremental reveal. Each unwrapped child
+/// receives a `1fr` row, and each cell of a count one row of its own.
 ///
 /// ```typ
 /// #mosaic.grids.rows(
@@ -283,8 +331,8 @@
   /// Stroke drawn along each interior row boundary, centered in the gutter.
   /// -> none | length | color | gradient | tiling | stroke | dictionary
   stroke: none,
-  /// The rows: string cell ids, Mosaic grid nodes, or values wrapped with
-  /// `track`. At least one is required.
+  /// The rows: string cell ids, counts of unnamed cells, Mosaic grid nodes,
+  /// or values wrapped with `track`. At least one cell is required.
   /// -> arguments
   ..children,
 ) = {

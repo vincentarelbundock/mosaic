@@ -1,7 +1,7 @@
 // Rendering of validated grid trees for one incremental step.
 #import "../shared.typ": array-max, fail, tag
 #import "../incremental/core.typ": apply-state, range-last, status
-#import "content.typ": body-cell-ids
+#import "content.typ": body-cell-ids, cell-key, describe-cell
 #import "traversal.typ": resolved-tracks, fold-grid
 #import "../incremental/analysis.typ": max-step
 #import "../incremental/heading.typ": has-heading
@@ -12,7 +12,9 @@
 #import "../settings.typ": compact-cell-inset, default-spacing, resolve-spacing
 #import "../deck-state.typ": deck-settings, inverted-slide-colors
 
-// Records one queryable warning per overflowing cell.
+// Records one queryable warning per overflowing cell. `cell` is the cell's
+// id, `none` for an unnamed cell, and `description` the phrase that names it
+// in the diagnostic (see `describe-cell`).
 //
 // This runs inside `layout`, before introspection has converged: the logical
 // slide counter still reads its pre-layout value here, and the recorded number
@@ -24,7 +26,7 @@
 // participates in layout. Wrapping the body in the `layout` element instead
 // would collapse the region to the content's natural height, which pins
 // horizon- and bottom-aligned cell content to the top of the cell.
-#let observe-overflow(body, cell, slide, step) = {
+#let observe-overflow(body, cell, description, slide, step) = {
   place(top, layout(region => {
     let natural = measure(body, width: region.width)
     if natural.height > region.height {
@@ -34,9 +36,10 @@
         logical-slide: slide,
         frame: step,
         cell: cell,
+        description: description,
         available-height: region.height,
         measured-height: natural.height,
-        message: "mosaic: content overflows cell " + repr(cell),
+        message: "mosaic: content overflows " + description,
       ))<mosaic-overflow-warning>]
     }
   }))
@@ -52,7 +55,7 @@
     return
   }
   let describe(record) = (
-    "cell " + repr(record.cell) + " on slide " + str(record.logical-slide)
+    record.description + " on slide " + str(record.logical-slide)
       + " frame " + str(record.frame) + " by "
       + repr(record.measured-height - record.available-height)
   )
@@ -169,8 +172,9 @@
   resolve-inset-part(inset, base)
 }
 
-// `id` is the cell's id, which is `none` only alongside a `none` style: a
-// split has neither. `states` are the reveal states of the `on` wrappers
+// `id` is the cell's id: `none` for an unnamed cell, which renders without a
+// label, and for a split, which also has a `none` style. `description` names
+// the cell in an overflow diagnostic. `states` are the reveal states of the `on` wrappers
 // around the cell on this step, outermost first; they apply to the whole
 // cell here rather than to its body, so a hidden cell hides its surface,
 // its affixes, and whatever a label rule paints on it, exactly as a hidden
@@ -180,6 +184,7 @@
   style,
   step,
   id: none,
+  description: none,
   states: (),
   overflow: "off",
   slide: initial-slide,
@@ -261,10 +266,11 @@
   // `is-unsolvable`) and therefore hand back the unfitted body, which would read
   // as an overflow that the rendered slide does not have.
   if overflow != "off" and fit == none {
-    content = observe-overflow(content, id, slide, step)
+    content = observe-overflow(content, id, description, slide, step)
   }
-  // One block carries the whole cell, including its internal paint, and is
-  // labeled <mosaic-cell-ID>. Native rules target it directly:
+  // One block carries the whole cell, including its internal paint, and a
+  // named cell's block is labeled <mosaic-cell-ID>. Native rules target it
+  // directly:
   //   show label("mosaic-cell-" + id): set text(...)
   //   show label("mosaic-cell-" + id): set align(horizon)
   //   show label("mosaic-cell-" + id): set block(fill: ...)
@@ -318,20 +324,24 @@
       #if background != none {
         place(top + left, block(width: 100%, height: 100%, background))
       }
-      #for (name, alignment) in (
-        center: center + horizon,
-        top: top + center,
-        right: right + horizon,
-        bottom: bottom + center,
-        left: left + horizon,
-        "top-left": top + left,
-        "top-right": top + right,
-        "bottom-left": bottom + left,
-        "bottom-right": bottom + right,
-      ) {
-        place(alignment)[
-          #metadata(none)#label("mosaic-cell-" + id + "-" + name)
-        ]
+      // Anchor points for introspection, one per edge and corner. Named
+      // cells only, like the label.
+      #if id != none {
+        for (name, alignment) in (
+          center: center + horizon,
+          top: top + center,
+          right: right + horizon,
+          bottom: bottom + center,
+          left: left + horizon,
+          "top-left": top + left,
+          "top-right": top + right,
+          "bottom-left": bottom + left,
+          "bottom-right": bottom + right,
+        ) {
+          place(alignment)[
+            #metadata(none)#label("mosaic-cell-" + id + "-" + name)
+          ]
+        }
       }
       #block(
         width: region-width,
@@ -340,7 +350,8 @@
         content,
       )
     ]
-    let cell = [#body#label("mosaic-cell-" + id)]
+    // An unnamed cell has no label: nothing can refer to it.
+    let cell = if id == none { body } else { [#body#label("mosaic-cell-" + id)] }
     // Hidden, the cell keeps its place in the grid, and in the measuring
     // pass of an `auto` track, and paints nothing.
     if "hidden" in states { apply-state("hidden", cell) } else { cell }
@@ -439,7 +450,9 @@
     child-content,
     if cell == none { none } else { cell.style },
     step,
-    ..if cell == none { (:) } else { (id: cell.id, states: cell.states) },
+    ..if cell == none { (:) } else {
+      (id: cell.id, description: cell.description, states: cell.states)
+    },
     overflow: if measuring { "off" } else { overflow },
     slide: slide,
     track: track,
@@ -450,11 +463,12 @@
   )
 }
 
-// `contents` is the id -> content map. Each content-bearing cell looks up its
-// own content by id, so there is no positional cursor to thread or keep aligned
+// `contents` is the id -> content map, where an unnamed cell's key stands in
+// for its id (see `resolve-cell-keys`). Each content-bearing cell looks up its
+// own content by key, so there is no positional cursor to thread or keep aligned
 // across branches and removed incremental nodes. Returns (content, removed,
 // cell): `cell` is `none` for a split, whose content is already complete, and
-// otherwise the `(id, style, states)` that `render-cell` wraps the content in.
+// otherwise the `(id, description, style, states)` that `render-cell` wraps the content in.
 //
 // A split normally fills its region, which is what `1fr` tracks need. A split
 // in an `auto` track has no region to fill: it must size to its content, and
@@ -524,11 +538,20 @@
     )
   }
   if node.kind == "cell" {
-    let body = if node.content == none { contents.at(node.id) } else { node.content }
+    let body = if node.content == none {
+      contents.at(cell-key(node))
+    } else {
+      node.content
+    }
     (
       transform(body, step, heading-scope: path, dimmed: dimmed),
       false,
-      (id: node.id, style: node.style, states: ()),
+      (
+        id: node.id,
+        description: describe-cell(node),
+        style: node.style,
+        states: (),
+      ),
     )
   } else {
     let rendered = ()
@@ -629,6 +652,7 @@
         cell.style,
         step,
         id: cell.id,
+        description: cell.description,
         states: cell.states,
         overflow: overflow,
         slide: slide,
