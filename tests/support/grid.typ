@@ -35,8 +35,14 @@
   }
 }
 
+// A cell is selected by its id, or, since an unnamed cell has none, by its
+// zero-based depth-first position among all cells.
 #let cell-position(grid, id) = {
-  assert(type(id) == str, message: "test cell selector must be a string")
+  if type(id) == int {
+    assert(id >= 0 and id < count-cells(grid), message: "test cell position out of range")
+    return id
+  }
+  assert(type(id) == str, message: "test cell selector must be a string or a position")
   let matches = cell-id-positions(grid, id)
   assert(matches.len() == 1, message: "test cell selector must be unique")
   matches.first()
@@ -93,7 +99,7 @@
   _ = validate(grid)
   let inspected = inspect-cell(grid, cell-position(grid, id))
   (
-    id: id,
+    id: inspected.cell.id,
     path: inspected.path,
     cell: inspected.cell,
     tracks: inspected.tracks,

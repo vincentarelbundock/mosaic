@@ -17,7 +17,7 @@ Each entry lists the page's sections, so open only the page a task needs.
 - [Title slides](slides/title.md): A simple title slide; Variants; Inverted; Custom title page
 - [Section slides](slides/section.md): Sections from headings; Explicit section slides; Variants
 - [Image slides](slides/image.md): A figure with a caption; A picture beside text; A full-bleed picture
-- [Custom slides](slides/custom.md): Walkthrough; Grids with `columns()` and `rows()`; Nesting; Grid sizes (tracks); Filling cells; Refine a layout; Replace or reuse a layout; What cells hold
+- [Custom slides](slides/custom.md): Walkthrough; Grids with `columns()` and `rows()`; Nesting; Grid sizes (tracks); Filling cells; Unnamed cells; Refine a layout; Replace or reuse a layout; What cells hold
 - [Background](slides/background.md): Placed content; Photographic backgrounds
 - [Foreground](slides/foreground.md): Placed content; A logo on every slide
 

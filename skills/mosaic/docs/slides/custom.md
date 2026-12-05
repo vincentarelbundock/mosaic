@@ -4,7 +4,7 @@ When no built-in layout fits, write the slide's arrangement yourself. A custom s
 
 Build a custom slide in three separate layers: define its named grid, assign content to those names, and style the labeled cells with native Typst rules. The walkthrough below grows one slide through all three. The sections after it are the reference for each layer.
 
-> **Requires Mosaic 0.0.3.** Positional bodies that fill every cell in order (so a single body fills the header), and combining positional bodies with `cells:`, are new. This is the development version, which is not on Typst Universe yet: a deck that uses it imports `@local/mosaic:0.0.3` rather than the released `@preview/mosaic:0.0.2`. See [Install](../start/install.md).
+> **Requires Mosaic 0.0.3.** Positional bodies that fill every cell in order (so a single body fills the header), combining positional bodies with `cells:`, and unnamed cells (a count in `columns` or `rows`, and `cell()` without an id) are new. This is the development version, which is not on Typst Universe yet: a deck that uses it imports `@local/mosaic:0.0.3` rather than the released `@preview/mosaic:0.0.2`. See [Install](../start/install.md).
 
 ## Walkthrough
 
@@ -431,6 +431,52 @@ When a grid owns fixed content such as an image or logo, put it directly on the 
 
 ```typ
 #m.grids.cell("logo", content: image("logo.svg"))
+```
+
+## Unnamed cells
+
+A cell that nothing refers to does not need a name. Give `columns` or `rows` a count instead of a list of IDs, and it makes that many unnamed cells, each with a `1fr` track, filled by positional bodies like any other cell:
+
+```typ
+#import "@local/mosaic:0.0.3" as m
+
+#m.slide(layout: m.grids.columns(gutter: 1em, 3))[First][Second][Third]
+```
+
+Counts and names mix freely, in order. Below, `header` and `footer` keep their names, so the theme still styles them and a deck footer from `m.setup(cells:)` still fills the footer, while the middle row is two cells nobody refers to:
+
+```typ
+#let two-up = m.grids.rows(
+  m.grids.track(auto, "header"),
+  m.grids.columns(gutter: 1em, 2),
+  m.grids.track(auto, "footer"),
+)
+#m.slide(layout: two-up)[== Before and after][#image("a.png")][#image("b.png")]
+```
+
+`m.grids.cell()` without an ID is one unnamed cell that keeps the cell options, such as a picture with no inset. It is also how an unnamed cell gets a size of its own, since a track sizes one child and does not take a count:
+
+```typ
+#m.slide(layout: m.grids.columns(
+  m.grids.track(2fr, m.grids.cell(inset: 0pt)),
+  1,
+))[#image("photo.jpg", height: 100%)][The photo, full height, beside its caption.]
+```
+
+Unnamed cells cannot clash, so a subtree made only of them can be placed twice in one grid, where a named one fails with `duplicate cell id`:
+
+```typ
+#let pair = m.grids.columns(gutter: 1em, 2)
+#m.slide(layout: m.grids.rows(gutter: 1em, pair, pair))[a][b][c][d]
+```
+
+An unnamed cell is reached by position and nothing else. It has no `<mosaic-cell-*>` label, `cells:` cannot address it, and a deck default never lands in it. Anything a rule or a `cells:` entry needs to reach gets a name, which is one edit where the cell is defined. Diagnostics describe an unnamed cell by its place among the cells that take a body, as in `content overflows cell 2 of 3, unnamed`.
+
+When the cells do need names but inventing them one by one is tedious, generate them from a stem. Each name keeps one meaning across the deck and survives edits to the grid around it:
+
+```typ
+#let panels = m.grids.columns(..range(1, 4).map(i => "panel-" + str(i)))
+#show label("mosaic-cell-panel-2"): set text(fill: red)
 ```
 
 ## Refine a layout

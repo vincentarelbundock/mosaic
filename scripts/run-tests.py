@@ -642,6 +642,34 @@ def run_core(typst: str, sources: list[str]) -> None:
     require_contains(fold, "Folded Title")
     require_contains(fold, "FOLDED BODY")
 
+    # Unnamed cells fill by position, in depth-first order, beside named
+    # ones: the deck default reaches only the named footer, a short slide
+    # leaves the trailing unnamed cell empty, a reused subtree fills both
+    # copies, and an unnamed cell revealed later appears on its frame only.
+    unnamed = pdf_text("grid-unnamed").read_text(encoding="utf-8")
+    # `[ \t]+`, not `\s+`: each row must sit on one extracted line, so a row
+    # that stacked vertically fails.
+    for line in (
+        r"COUNTFIRST[ \t]+COUNTSECOND[ \t]+COUNTTHIRD",
+        r"MIXEDLEFT[ \t]+MIXEDRIGHT",
+        r"REUSEA[ \t]+REUSEB",
+        r"REUSEC[ \t]+REUSED",
+        r"NOTELEFT[ \t]+NOTERIGHT[ \t]+NOTEASIDE",
+        r"KEYA[ \t]+KEYB[ \t]+KEYC",
+    ):
+        if not re.search(line, unnamed):
+            raise TestFailure(f"grid-unnamed: expected a line matching {line!r}")
+    if unnamed.count("DECKFOOTER") != 2:
+        raise TestFailure("grid-unnamed: the deck footer must fill the two named footers only")
+    require_contains(pdf_page_text("grid-unnamed", 8), "STEPRIGHT", absent=True)
+    require_contains(pdf_page_text("grid-unnamed", 9), "STEPRIGHT")
+
+    # An automatic heading slide folds its body into the first unnamed cell
+    # of a configured layout, and its section title into an unnamed section.
+    unnamed_headings = pdf_text("grid-unnamed-headings")
+    for needle in ("SECTIONTITLE", "HEADINGTITLE", "HEADINGBODY"):
+        require_contains(unnamed_headings, needle)
+
     # The untimed aside inside a revealed list rides along on every frame.
     for page in (1, 2):
         require_contains(pdf_page_text("reveal-untimed-siblings", page), "UNTIMED ASIDE")

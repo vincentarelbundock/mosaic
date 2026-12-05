@@ -2,7 +2,7 @@
 #import "../shared.typ": fail, tag
 #import "../grid/model.typ": plane-ids
 #import "../grid/validation.typ": validate
-#import "../grid/content.typ": body-cell-ids, resolve-content
+#import "../grid/content.typ": body-cell-ids, resolve-cell-keys, resolve-content
 #import "../incremental/analysis.typ": has-deferred-record, max-step
 #import "../incremental/transform.typ": (
   transform,
@@ -416,6 +416,9 @@
     resolve-layout(requested-layout, settings)
   }
   _ = validate(resolved-grid)
+  // Unnamed cells take a private key here, once the grid is valid; every
+  // structural read below sees the keys, never a missing id.
+  let resolved-grid = resolve-cell-keys(resolved-grid)
   // Automatic heading slides name the cells the standard layouts carry —
   // "header" and "body" on content slides, "section" on section slides — but
   // a configured layout may not have them all: a "body" content variant has
@@ -424,6 +427,9 @@
   // lacks folds into the first content-bearing cell not already claimed by an
   // exact match, rather than failing on a name that appears nowhere in the
   // deck's source.
+  // The cell an automatic section heading lands in, which is where the
+  // published section title is read from below.
+  let section-key = "section"
   if command.automatic and named-cells.len() > 0 {
     let ids = body-cell-ids(resolved-grid)
     if ids.len() == 0 {
@@ -438,6 +444,7 @@
     let folded = (:)
     for (id, value) in named-cells {
       let target = if id in ids { id } else { fallback }
+      if id == "section" { section-key = target }
       folded.insert(target, folded.at(target, default: []) + value)
     }
     named-cells = folded
@@ -458,6 +465,7 @@
     named-cells,
     command.bodies,
     defaults: settings.cells,
+    allow-keys: command.automatic,
   )
   let steps = calc.max(
     max-node(resolved-grid),
@@ -498,7 +506,7 @@
     logical-section.step()
     // Heading-stripped, so consumers re-render it without minting duplicate
     // outline entries.
-    let title = strip-headings(contents.at("section", default: none))
+    let title = strip-headings(contents.at(section-key, default: none))
     // The section this and every following slide is in, until the next section
     // slide overwrites it. This is what `info().section.title` reports.
     section-title.update(_ => title)
@@ -562,7 +570,9 @@
     // <mosaic-cell-*> rule refines what this sets.
     rendered-frame.update(_ => step)
     let frame-grid = if live-fields and step != 1 {
-      resolve-layout(layout-at(requested-layout, field-content, step), settings)
+      resolve-cell-keys(
+        resolve-layout(layout-at(requested-layout, field-content, step), settings),
+      )
     } else {
       resolved-grid
     }

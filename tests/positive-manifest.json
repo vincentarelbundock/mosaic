@@ -82,6 +82,8 @@
     "speaker-notes-temporal-heading.typ",
     "splits.typ",
     "grid-runtime.typ",
+    "grid-unnamed.typ",
+    "grid-unnamed-headings.typ",
     "theme-dark-components.typ",
     "theme-metropolis-tagline.typ",
     "theme-palette-schema.typ",
