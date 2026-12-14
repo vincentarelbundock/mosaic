@@ -2,6 +2,7 @@
 #import "style.typ": resolve-style, component-tokens
 #import "card.typ": card-panel
 #import "../incremental/container.typ": make-container
+#import "../shared.typ": fail
 
 /// Creates a callout with a semantic side stripe.
 ///
@@ -39,7 +40,10 @@
 /// ]
 /// ```
 ///
-/// See `card` for the full list of overrides.
+/// Use `compact: true` for tighter paragraph and list spacing in a dense
+/// slide. Give side-by-side callouts the same `height` to align their panels.
+///
+/// See `card` for the shared overrides.
 ///
 /// -> content
 #let callout(
@@ -79,47 +83,68 @@
   /// to one edge; `auto` hugs the content the way `card` does.
   /// -> auto | length | relative
   width: 100%,
-) = make-container((body: body, title: title), render: (parts, dimmed: false) => context {
-  // Muted here, once, when a step dims the callout: the panel below is handed
-  // the resolved paint and must not mute it a second time.
-  let it = resolve-style(
-    dimmed: dimmed,
-    role: role,
-    fill: fill,
-    accent: accent,
-    radius: radius,
-    inset: inset,
-    align: align,
-    text: text,
-  )
-  // The stripe is this component's whole border, so an explicit `stroke`
-  // replaces it rather than adding to it.
-  let stroke = if stroke == auto {
-    (left: component-tokens.callout-rail + it.accent, rest: none)
-  } else {
-    stroke
+  /// Native block height. `auto` hugs the content.
+  /// -> auto | length | relative | fraction
+  height: auto,
+  /// Use a smaller default vertical inset and tighter paragraph and list spacing.
+  /// An explicit `inset` takes precedence.
+  /// -> bool
+  compact: false,
+) = {
+  if type(compact) != bool {
+    fail("callout compact must be a boolean, received " + repr(compact))
   }
-  let title-fill = if role == "neutral" and accent == auto {
-    it.text.fill
-  } else {
-    it.accent
-  }
-  card-panel(
-    [
-      #if parts.title != none {
-        std.text(weight: "bold", fill: title-fill)[#parts.title]
-        parbreak()
-      }
-      #parts.body
-    ],
-    role: role,
-    fill: it.fill,
-    accent: it.accent,
-    stroke: stroke,
-    radius: it.radius,
-    inset: it.inset,
-    align: it.align,
-    text: it.text,
-    width: width,
-  )
-})
+  make-container((body: body, title: title), render: (parts, dimmed: false) => context {
+    // Muted here, once, when a step dims the callout: the panel below is handed
+    // the resolved paint and must not mute it a second time.
+    let it = resolve-style(
+      dimmed: dimmed,
+      role: role,
+      fill: fill,
+      accent: accent,
+      radius: radius,
+      inset: if compact and inset == auto {
+        (x: component-tokens.inset, y: 0.35em)
+      } else {
+        inset
+      },
+      align: align,
+      text: text,
+    )
+    // The stripe is this component's whole border, so an explicit `stroke`
+    // replaces it rather than adding to it.
+    let stroke = if stroke == auto {
+      (left: component-tokens.callout-rail + it.accent, rest: none)
+    } else {
+      stroke
+    }
+    let title-fill = if role == "neutral" and accent == auto {
+      it.text.fill
+    } else {
+      it.accent
+    }
+    card-panel(
+      {
+        set par(leading: 0.5em, spacing: 0.5em) if compact
+        set list(spacing: 0.35em) if compact
+        set enum(spacing: 0.35em) if compact
+        set terms(spacing: 0.35em) if compact
+        if parts.title != none {
+          std.text(weight: "bold", fill: title-fill)[#parts.title]
+          parbreak()
+        }
+        parts.body
+      },
+      role: role,
+      fill: it.fill,
+      accent: it.accent,
+      stroke: stroke,
+      radius: it.radius,
+      inset: it.inset,
+      align: it.align,
+      text: it.text,
+      width: width,
+      height: height,
+    )
+  })
+}

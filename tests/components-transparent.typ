@@ -19,7 +19,7 @@
 
 // Three pages: a step in a callout's title, a revealed list in its body.
 #m.slide[][
-  #m.components.callout(title: [TITLEFIRST #m.steps.on(2)[TITLESECOND]])[
+  #m.components.callout(compact: true, title: [TITLEFIRST #m.steps.on(2)[TITLESECOND]])[
     #m.steps.reveal[
       - REVEALONE
       - REVEALTWO
