@@ -12,3 +12,12 @@
 #m.components.quote(attribution: [STANDALONEWHO])[STANDALONEQUOTE]
 
 #m.components.badge[STANDALONEBADGE]
+
+// A fixed height is the panel's height, whatever the content measures.
+#context {
+  let height-of(body) = measure(
+    m.components.callout(body, title: [Title], width: 8cm, height: 5cm),
+  ).height
+  assert.eq(height-of[Short], 5cm)
+  assert.eq(height-of(lorem(200)), 5cm)
+}

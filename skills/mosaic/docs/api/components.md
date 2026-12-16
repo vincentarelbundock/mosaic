@@ -96,7 +96,8 @@ callout(
   inset: auto,
   align: auto,
   text: (:),
-  width: 100%
+  width: 100%,
+  height: auto
 ) -> content
 ```
 
@@ -128,6 +129,19 @@ A role is the portable spelling, and it stays correct when the deck changes them
 ]
 ```
 
+**Equal heights**
+
+A callout is as tall as its content. Give side-by-side callouts the same `height` to line up their bottom edges:
+
+```typ
+#grid(
+  columns: (1fr, 1fr),
+  gutter: 1em,
+  mosaic.components.callout(height: 5cm)[A short remark.],
+  mosaic.components.callout(height: 5cm)[A longer one.],
+)
+```
+
 See `card` for the full list of overrides.
 
 **Parameters**
@@ -143,6 +157,7 @@ See `card` for the full list of overrides.
 - `align` (`auto | alignment`, default `auto`): Horizontal alignment of the body. `auto` is `left`.
 - `text` (`dictionary`, default `(:)`): Native `text` arguments merged over the role's text color.
 - `width` (`auto | length | relative`, default `100%`): Native block width. Full width by default, so a column of callouts rules to one edge; `auto` hugs the content the way `card` does.
+- `height` (`auto | length | relative | fraction`, default `auto`): Native block height. `auto` hugs the content. Content taller than a fixed height is clipped without an overflow report; wrap the body in `fit` to scale it down instead.
 
 ## components.badge
 

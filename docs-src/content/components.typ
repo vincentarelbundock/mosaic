@@ -10,7 +10,7 @@
 
 `m.components` provides reusable Typst content to place inside cells, or inside any native Typst composition. None of these create slides or grids on their own; they are values you place in a cell, a background, a foreground, or any native Typst composition. A component is transparent to Mosaic's own commands: a pause, a step, or a note written inside a `card`, `callout`, `quote`, `badge`, `divider`, or `figure` works as it does in the cell around it, and a dimmed component mutes its fill and border along with its text. Each function has an independent example and gallery. One member, `m.components.progress()`, is documented with the deck infrastructure on the #link("../presenting/footer.html")[Footer and progress] page; it is ordinary content all the same and can sit in any cell.
 
-#unreleased(calepin.elements.callout)[Steps and notes inside a component, and the quote's rail and native arguments, are new. The examples on this page compile under the released version as they stand.]
+#unreleased(calepin.elements.callout)[Steps and notes inside a component, the callout's `height:`, and the quote's rail and native arguments are new. The two equal-height examples need the development version; the others compile under the released version as they stand.]
 
 = `card()`
 
@@ -32,6 +32,24 @@ Emphasize content with a colored side stripe and an optional title.
   "blocks/component-callout",
   frames: 1,
   title: "components.callout()",
+)
+
+A callout is as tall as its content, so two of them side by side end at different heights. Give both the same `height:` to line up their bottom edges, with enough room for the longer one:
+
+#embedded-example(
+  calepin.elements.gallery,
+  "blocks/component-callout-height",
+  frames: 1,
+  title: "Callouts of equal height",
+)
+
+A fixed height does not grow with its content: text that does not fit is clipped, and Mosaic's overflow check does not report it. Wrap the body in #link("../presenting/overflow.html#fitting-a-block-to-its-cell")[`m.fit`] to scale it down to the room left under the title. A body that already fits keeps its size, so only the longer callout changes. `fit` rejects pauses, steps, and notes in its body, so a callout that reveals its content needs a larger `height:` or less text instead.
+
+#embedded-example(
+  calepin.elements.gallery,
+  "blocks/component-callout-height-fit",
+  frames: 1,
+  title: "Callouts of equal height, fitted",
 )
 
 = `badge()`

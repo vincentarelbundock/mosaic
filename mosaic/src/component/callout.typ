@@ -39,6 +39,20 @@
 /// ]
 /// ```
 ///
+/// *Equal heights*
+///
+/// A callout is as tall as its content. Give side-by-side callouts the same
+/// `height` to line up their bottom edges:
+///
+/// ```typ
+/// #grid(
+///   columns: (1fr, 1fr),
+///   gutter: 1em,
+///   mosaic.components.callout(height: 5cm)[A short remark.],
+///   mosaic.components.callout(height: 5cm)[A longer one.],
+/// )
+/// ```
+///
 /// See `card` for the full list of overrides.
 ///
 /// -> content
@@ -79,6 +93,11 @@
   /// to one edge; `auto` hugs the content the way `card` does.
   /// -> auto | length | relative
   width: 100%,
+  /// Native block height. `auto` hugs the content. Content taller than a fixed
+  /// height is clipped without an overflow report; wrap the body in `fit` to
+  /// scale it down instead.
+  /// -> auto | length | relative | fraction
+  height: auto,
 ) = make-container((body: body, title: title), render: (parts, dimmed: false) => context {
   // Muted here, once, when a step dims the callout: the panel below is handed
   // the resolved paint and must not mute it a second time.
@@ -121,5 +140,6 @@
     align: it.align,
     text: it.text,
     width: width,
+    height: height,
   )
 })
