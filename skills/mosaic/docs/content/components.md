@@ -2,7 +2,7 @@
 
 `m.components` provides reusable Typst content to place inside cells, or inside any native Typst composition. None of these create slides or grids on their own; they are values you place in a cell, a background, a foreground, or any native Typst composition. A component is transparent to Mosaic's own commands: a pause, a step, or a note written inside a `card`, `callout`, `quote`, `badge`, `divider`, or `figure` works as it does in the cell around it, and a dimmed component mutes its fill and border along with its text. Each function has an independent example and gallery. One member, `m.components.progress()`, is documented with the deck infrastructure on the [Footer and progress](../presenting/footer.md) page; it is ordinary content all the same and can sit in any cell.
 
-> **Requires Mosaic 0.0.3.** Steps and notes inside a component, and the quote's rail and native arguments, are new. The examples on this page compile under the released version as they stand. This is the development version, which is not on Typst Universe yet: a deck that uses it imports `@local/mosaic:0.0.3` rather than the released `@preview/mosaic:0.0.2`. See [Install](../start/install.md).
+> **Requires Mosaic 0.0.3.** Steps and notes inside a component, the callout's `height:`, and the quote's rail and native arguments are new. The two equal-height examples need the development version; the others compile under the released version as they stand. This is the development version, which is not on Typst Universe yet: a deck that uses it imports `@local/mosaic:0.0.3` rather than the released `@preview/mosaic:0.0.2`. See [Install](../start/install.md).
 
 ## `card()`
 
@@ -67,6 +67,49 @@ Emphasize content with a colored side stripe and an optional title.
     title: [Main result],
   )
 ]
+```
+
+A callout is as tall as its content, so two of them side by side end at different heights. Give both the same `height:` to line up their bottom edges, with enough room for the longer one:
+
+```typ
+#import "@local/mosaic:0.0.3" as m
+
+#show: m.setup
+
+== Equal heights
+
+#grid(
+  columns: (1fr, 1fr),
+  gutter: 1em,
+  m.components.callout(title: [Finding], height: 190pt)[
+    Null results remain rare.
+  ],
+  m.components.callout(title: [Caveat], role: "warning", height: 190pt)[
+    The sample covers only three journals, all of them in one field.
+  ],
+)
+```
+
+A fixed height does not grow with its content: text that does not fit is clipped, and Mosaic's overflow check does not report it. Wrap the body in [`m.fit`](../presenting/overflow.md#fitting-a-block-to-its-cell) to scale it down to the room left under the title. A body that already fits keeps its size, so only the longer callout changes. `fit` rejects pauses, steps, and notes in its body, so a callout that reveals its content needs a larger `height:` or less text instead.
+
+```typ
+#import "@local/mosaic:0.0.3" as m
+
+#show: m.setup
+
+== Equal heights, fitted text
+
+#grid(
+  columns: (1fr, 1fr),
+  gutter: 1em,
+  m.components.callout(title: [Finding], height: 190pt, m.fit[
+    Null results remain rare.
+  ]),
+  m.components.callout(title: [Caveat], role: "warning", height: 190pt, m.fit[
+    The sample covers only three journals, all of them in one field, and it
+    leaves out every paper that was rejected or never submitted.
+  ]),
+)
 ```
 
 ## `badge()`
